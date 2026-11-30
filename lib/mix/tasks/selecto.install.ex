@@ -161,7 +161,7 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto_db_postgresql_postgis,
             repo: nil,
             dep:
-              "{:selecto_db_postgresql_postgis, github: \"seeken/selecto_db_postgresql_postgis\", ref: \"d1c29e7945a52ecf75efa81825b51918ac6e729e\", override: true}"
+              "{:selecto_db_postgresql_postgis, github: \"seeken/selecto_db_postgresql_postgis\", ref: \"93a7ae1d287204ee239f524610b421c645bf274d\", override: true}"
           }
         end
 
