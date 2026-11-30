@@ -63,7 +63,7 @@ defmodule Mix.Tasks.Selecto.Gen.ApiTest do
 
       assert api_module =~ "domain_registry: Shop.SelectoDomains.OrderDomain"
       assert api_module =~ "domain_id: Shop.SelectoDomains.OrderDomain.domain_id()"
-      assert api_module =~ "Selecto.configure_registered(config.domain_id, config.read_connection"
+      assert api_module =~ "Selecto.configure_registered!(config.domain_id, config.read_connection"
       assert api_module =~ "registry: config.domain_registry"
       refute api_module =~ "config.domain_module.domain()"
 

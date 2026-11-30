@@ -603,7 +603,7 @@ defmodule SelectoMix.Gen.Api.ApiModule do
 
       defp build_query(params, config) do
         selecto =
-          Selecto.configure_registered(config.domain_id, config.read_connection,
+          Selecto.configure_registered!(config.domain_id, config.read_connection,
             registry: config.domain_registry,
             domain_context: config.domain_context,
             adapter: config.read_adapter

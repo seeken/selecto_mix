@@ -177,7 +177,7 @@ defmodule SelectoMix.DomainGenerator.FileTemplate do
       "def new(connection, opts \\\\ []) do",
       adapter_setup,
       "",
-      "  Selecto.configure_registered(domain_id(), connection, Keyword.put(opts, :registry, __MODULE__))",
+      "  Selecto.configure_registered!(domain_id(), connection, Keyword.put(opts, :registry, __MODULE__))",
       "end",
       "",
       "@doc \"Validate the domain configuration (Selecto 0.3.0+).\"",
@@ -309,7 +309,7 @@ defmodule SelectoMix.DomainGenerator.FileTemplate do
     """
           # Basic usage
           selecto =
-            Selecto.configure_registered(#{module_name}.domain_id(), MyApp.Database,
+            Selecto.configure_registered!(#{module_name}.domain_id(), MyApp.Database,
               registry: #{module_name},
               adapter: #{module_name}.adapter_module()
             )
@@ -323,7 +323,7 @@ defmodule SelectoMix.DomainGenerator.FileTemplate do
     """
           # Basic usage
           selecto =
-            Selecto.configure_registered(#{module_name}.domain_id(), MyApp.Repo,
+            Selecto.configure_registered!(#{module_name}.domain_id(), MyApp.Repo,
               registry: #{module_name},
               adapter: MyApp.SelectoAdapter
             )

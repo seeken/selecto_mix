@@ -510,7 +510,7 @@ mix selecto.gen.domain \
 )
 
 # Configure Selecto with Postgrex connection
-selecto = Selecto.configure(MyDomain.domain(), conn)
+selecto = Selecto.configure!(MyDomain.domain(), conn)
 
 # Execute queries
 {:ok, {rows, columns, aliases}} = Selecto.execute(selecto)
@@ -526,7 +526,7 @@ children = [
 ]
 
 # Use named connection
-selecto = Selecto.configure(domain, MyApp.DB)
+selecto = Selecto.configure!(domain, MyApp.DB)
 ```
 ```
 

@@ -362,7 +362,7 @@ defmodule SelectoMixTest do
       assert String.contains?(result, "defmodule")
       assert String.contains?(result, "def domain do")
       assert result =~ ~s(use Selecto.Domain.Registry, id: "test_schema")
-      assert result =~ "Selecto.configure_registered(domain_id(), connection"
+      assert result =~ "Selecto.configure_registered!(domain_id(), connection"
       assert String.contains?(result, "source:")
       assert String.contains?(result, "test_table")
       assert result =~ "new/2 requires an explicit :adapter option"
@@ -677,7 +677,7 @@ defmodule SelectoMixTest do
       assert live_source =~ "Shop.SelectoDomains.OrderDomain.domain_ref()"
 
       assert live_source =~
-               "Selecto.configure_registered(domain_ref, Shop.ReportingDatabase,"
+               "Selecto.configure_registered!(domain_ref, Shop.ReportingDatabase,"
 
       assert live_source =~ "adapter: SelectoDBSQLite.Adapter"
 
@@ -1233,7 +1233,7 @@ defmodule SelectoMixTest do
 
       assert String.contains?(
                result,
-               "Selecto.configure_registered(domain_ref, Shop.Database,"
+               "Selecto.configure_registered!(domain_ref, Shop.Database,"
              )
 
       assert result =~ "adapter: SelectoDBPostgreSQL.Adapter"

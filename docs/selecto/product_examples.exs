@@ -9,7 +9,7 @@ IO.puts("\n==== Product Domain Examples ====\n")
 IO.puts("Setting up domain configuration...")
 
 domain = SelectoNorthwind.SelectoDomains.ProductDomain.domain()
-selecto = Selecto.configure(domain, SelectoNorthwind.Repo)
+selecto = Selecto.configure!(domain, SelectoNorthwind.Repo)
 
 IO.puts("✓ Configuration complete\n")
 

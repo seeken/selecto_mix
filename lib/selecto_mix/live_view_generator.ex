@@ -60,7 +60,7 @@ defmodule SelectoMix.LiveViewGenerator do
         domain_ref = #{domain_module}.domain_ref()
 
         selecto =
-          Selecto.configure_registered(domain_ref, #{connection_ref}, adapter: #{adapter_ref})
+          Selecto.configure_registered!(domain_ref, #{connection_ref}, adapter: #{adapter_ref})
 
         {:ok,
          socket
