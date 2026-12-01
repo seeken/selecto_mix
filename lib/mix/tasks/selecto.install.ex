@@ -132,7 +132,7 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto,
             repo: nil,
             dep:
-              "{:selecto, github: \"seeken/selecto\", ref: \"535c2d16f8bfc447e12cb33f5aae7e95891d2722\", override: true}"
+              "{:selecto, github: \"seeken/selecto\", ref: \"0be7246a3a9b021887f7da3fce2033083bd29ad4\", override: true}"
           },
           %{
             app: :selecto_db_postgresql,
@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto_views,
             repo: nil,
             dep:
-              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"d029f331481a73f68a66b39956e0881618f8b456\", override: true}"
+              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"6463f5c0bf244305e835f4359a6608a55c0bf420\", override: true}"
           }
         ]
       end
