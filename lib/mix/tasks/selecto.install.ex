@@ -132,19 +132,19 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto,
             repo: nil,
             dep:
-              "{:selecto, github: \"seeken/selecto\", ref: \"e9ed86463ce96aa94970988f725e0180a1abdda4\", override: true}"
+              "{:selecto, github: \"seeken/selecto\", ref: \"b4773f0b20712ca302276cd7b4432852283f0edf\", override: true}"
           },
           %{
             app: :selecto_db_postgresql,
             repo: nil,
             dep:
-              "{:selecto_db_postgresql, github: \"seeken/selecto_db_postgresql\", ref: \"ed48076dc5e9f4bcf874910484dbbcc18e227914\", override: true}"
+              "{:selecto_db_postgresql, github: \"seeken/selecto_db_postgresql\", ref: \"2d051f9cff8159618a95a3ae78c73890d7fbb007\", override: true}"
           },
           %{
             app: :selecto_views,
             repo: nil,
             dep:
-              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"ae0d074d5eaeb3aa37c59974e161691019bb5490\", override: true}"
+              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"f516d14f0155bdfb1641da421ea1742af05471a6\", override: true}"
           }
         ]
       end
@@ -164,7 +164,7 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto_db_postgresql_postgis,
             repo: nil,
             dep:
-              "{:selecto_db_postgresql_postgis, github: \"seeken/selecto_db_postgresql_postgis\", ref: \"de869e598a52a79450644ff9c9c0b6fdbd0d3c67\", override: true}"
+              "{:selecto_db_postgresql_postgis, github: \"seeken/selecto_db_postgresql_postgis\", ref: \"202c73400190d6643c8565955bd84950d3304458\", override: true}"
           }
         end
 
