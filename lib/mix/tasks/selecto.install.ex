@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto_views,
             repo: nil,
             dep:
-              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"f516d14f0155bdfb1641da421ea1742af05471a6\", override: true}"
+              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"dc2cf80843d3b3a375b2ac26fbf710c5a62c728b\", override: true}"
           }
         ]
       end
