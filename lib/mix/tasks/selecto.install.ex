@@ -138,7 +138,7 @@ defmodule Mix.Tasks.Selecto.Install do
             app: :selecto_db_postgresql,
             repo: nil,
             dep:
-              "{:selecto_db_postgresql, github: \"seeken/selecto_db_postgresql\", ref: \"bb60cc473eb5005d1fb44d49b2b7955ad25471a2\", override: true}"
+              "{:selecto_db_postgresql, github: \"seeken/selecto_db_postgresql\", ref: \"fc6f4a6ff8b9912cc0fb10cd363cc24b91b1b43d\", override: true}"
           },
           %{
             app: :selecto_views,
