@@ -74,10 +74,7 @@ defmodule SelectoMix.AdapterResolver do
   def describe_missing_adapter(adapter_module)
       when adapter_module in [SelectoDBSQLServer.Adapter, SelectoDBMSSQL.Adapter] do
     "Adapter module #{inspect(adapter_module)} is not loaded. " <>
-      "SQL Server requires the separate selecto_db_sqlserver package from " <>
-      "https://github.com/seeken/selecto_db_sqlserver at an authorized exact Git revision. " <>
-      "This private package is unreleased; licence terms are not finalized. " <>
-      "Install it explicitly and inject SelectoDBSQLServer.Adapter; do not install it alongside selecto_db_mssql."
+      "SQL Server support is not included in this package."
   end
 
   def describe_missing_adapter(adapter_module) do

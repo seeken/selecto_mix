@@ -1,76 +1,47 @@
-CHANGES
-=======
+# CHANGES
 
-V 0.5.0
+V 0.6.0 - 2026-12-14
 ----------
 
-- **`selecto_views` replaces `selecto_components`.** `mix selecto.gen.domain
-  --live` now generates a LiveView that mounts `SelectoViews.Explorer`, and its
-  router notice no longer includes the `SelectoComponents.QueryContract` plug
-  routes.
-- `mix selecto.install` installs `selecto_views` instead of
-  `selecto_components` and runs the new `mix selecto.views.integrate`, which
-  adds the SelectoViews hooks to `assets/js/app.js`. No Tailwind `@source` is
-  needed; the host serves the packaged `selecto-views.css` with `Plug.Static`.
-- `mix selecto.gen.domain --saved-views` and `--enable-modal` are retired and
-  ignored with a warning.
-- Deprecated `mix selecto.components.integrate`, `mix selecto.gen.saved_views`,
-  `mix selecto.gen.saved_view_configs`, `mix selecto.gen.exported_views`, and
-  `mix selecto.gen.filter_sets`. They still generate `selecto_components` code
-  and print a deprecation warning.
-- Removed the nonfunctional `mix selecto.add_timeouts` generator.
-- Removed the `SelectoMix.SchemaIntrospector` compatibility API; generators now
-  consume tagged `SelectoMix.Introspector.domain_config/2` results.
-- Removed the deprecated `selecto.gen.api --repo` alias and the ignored
-  `selecto.gen.parameterized_join --source-table` option.
+Requires Selecto 0.6. First Hex release since 0.4.7; the unpublished 0.4.8 through 0.5.0 work ships as part of it.
 
-- Updated generated dependency baselines to Selecto, PostgreSQL adapter, and
-  Components `0.5.0` for the explicit adapter/runtime boundary.
-- New generated applications no longer receive a dependency range that can
-  resolve to the removed implicit-PostgreSQL compatibility surface.
-- Generated domains and LiveViews now place an explicit adapter into every
-  `Selecto.configure/3` call. Ecto-backed domain helpers require callers to
-  supply `adapter:`, while database-introspected domains reuse their recorded
-  adapter module.
-- `mix selecto.gen.api` now requires `--adapter` and records separate
-  `read_adapter` and `read_connection` values in generated endpoint config.
-- Removed the package's direct Postgrex dependency and duplicate PostgreSQL
-  catalog introspector. Direct database generation now always uses the selected
-  adapter's `introspect_table/3` contract.
-- Generated and imported domain modules now implement named domain registries;
-  generated LiveViews, query-contract routes, and API reads use opaque domain
-  references with `Selecto.configure_registered/3` instead of passing authored
-  maps across request boundaries.
-- Generated domains now include a stable `functions: %{}` home with an editable
-  connected-verification metadata draft and strict verification guidance,
-  without inventing a database function declaration.
-- Ecto maps and generated overlays now use the portable `:json` type and
-  `defjson_schema` DSL instead of PostgreSQL-specific JSONB names.
-- Added the repository's declared MIT license artifact to release packages.
+### Breaking changes — upgrading from 0.4.x
 
-V 0.4.9
-----------
+- Generated domains, LiveViews and API modules construct queries with
+  `Selecto.configure_registered!/3`, matching core 0.6, where `configure/3` and
+  `configure_registered/3` return tagged `{:ok, engine}` / `{:error, %Selecto.Error{}}`
+  results.
+- `mix selecto.add_timeouts` is removed; configure core read deadlines and
+  adapter timeouts in the host. `SelectoMix.SchemaIntrospector` is removed;
+  use `SelectoMix.Introspector` and canonical domain artifacts.
+- `selecto.gen.api --repo` is removed; pass the now-required `--adapter` and
+  explicit runtime configuration. `selecto.gen.parameterized_join --source-table`
+  is removed; declare the source in the domain.
+- `--saved-views` and `--enable-modal` are retired; use SelectoViews host hooks
+  and saved-view stores. SelectoViews replaces SelectoComponents generators;
+  update host modules and asset integration accordingly.
+- Add Postgrex explicitly when the host needs it; this package no longer has
+  a direct Postgrex dependency. Generated writes require a `%Selecto{}` target;
+  use governed core writes/actions instead of generated bulk or soft-delete paths.
+- `--postgis` reports that PostGIS is outside the 0.6.0 beta and adds no dependency.
 
-- Migrated generated Updato APIs to require a server-owned
-  `%Selecto{}` write target. Generated writes no longer execute through or
-  discover an Ecto Repo.
-- Removed generated retired bulk-confirmation, soft-delete, bulk insert,
-  insert-from-query, and bulk-upsert code paths.
-- Replaced the Ecto schema/Repo generator defaults with a named read connection
-  and a fail-closed `write_selecto: nil` boundary.
-- Normalized legacy returning aliases to the portable `:all`/`:none`
-  command surface and kept PostgreSQL adapter ownership explicit.
+### Added and changed
 
-V 0.4.8
-----------
-
-- Bounded runtime atom creation for validated database and CLI identifiers to
-  10,000 new identifiers for the lifetime of the VM.
-- Moved SelectoMix generator configuration from global application environment
-  state to the consuming project's `mix.exs` `:selecto_mix` project option.
-- Updated generated dependency baselines for Selecto `0.4.9`, the PostgreSQL
-  adapter `0.4.6`, and Components `0.4.10`.
-- Bump package version to `0.4.8`.
+- `mix selecto.install` installs the 0.6 runtime that generated code expects
+  (Selecto, the PostgreSQL adapter and SelectoViews).
+- New `mix selecto.document.inspect`, `.draft`, `.check`, `.approve` and `.diff`
+  tasks for reviewed document-schema artifacts. They read local JSON fixtures,
+  never connect to a database or start the host app, and never overwrite an
+  existing file.
+- `mix selecto.domain.docs`, `selecto.domain.inspect` and `selecto.domain.diff`
+  document canonical rules and report rule changes between domain versions.
+- `mix selecto.gen.live_dashboard` generates metrics from Selecto's canonical
+  telemetry events.
+- SQL Server support is not included in the generated 0.6.0 package set.
+- `mix selecto.install` uses the current PostgreSQL extension package names.
+- The default installer writes Hex `~> 0.6.0` requirements for Selecto, the PostgreSQL adapter and SelectoViews. The existing `--development-mode` vendor/path option is retained.
+- Domain and API generators support governed writes, actions, canonical domain artifacts and portable returning declarations.
+- Generator settings are read from the consuming project's `:selecto_mix` option. Validated runtime identifiers have a bounded atom budget.
 
 V 0.4.7
 ----------

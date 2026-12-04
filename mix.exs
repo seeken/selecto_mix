@@ -4,7 +4,7 @@ defmodule SelectoMix.MixProject do
   def project do
     [
       app: :selecto_mix,
-      version: "0.5.0",
+      version: "0.6.0",
       elixir: "~> 1.18",
       start_permanent: Mix.env() == :prod,
       consolidate_protocols: Mix.env() != :test,
@@ -31,7 +31,7 @@ defmodule SelectoMix.MixProject do
   end
 
   defp description do
-    "Alpha: Mix tasks for generating and validating Selecto domains from Ecto schemas or database relations"
+    "Beta: Mix tasks for generating and validating Selecto domains from Ecto schemas or database relations"
   end
 
   defp package do
@@ -39,7 +39,7 @@ defmodule SelectoMix.MixProject do
       maintainers: ["Chris Rohlfs"],
       licenses: ["MIT"],
       links: %{
-        "GitHub" => "https://github.com/selecto-elixir/selecto_mix",
+        "GitHub" => "https://github.com/seeken/selecto_mix",
         "SQL Patterns" => "https://seeken.github.io/selecto-sql-patterns",
         "Demo (Fly)" => "https://testselecto.fly.dev"
       }

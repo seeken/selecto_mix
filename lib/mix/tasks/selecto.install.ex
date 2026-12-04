@@ -15,15 +15,15 @@ defmodule Mix.Tasks.Selecto.Install do
 
   ## Options
 
-    * `--postgis` - Include `selecto_db_postgresql_postgis`
+    * `--postgis` - Report that PostGIS is outside the 0.6.0 beta
     * `--development-mode` - Use local `vendor/` path dependencies and clone repos
-    * `--source` - GitHub owner for development mode clones (default: `selecto-elixir`)
+    * `--source` - GitHub owner for development mode clones (default: `seeken`)
     * `--check` - Show what would change without writing files
   """
 
   use Igniter.Mix.Task
 
-  @default_source "selecto-elixir"
+  @default_source "seeken"
 
   @impl Igniter.Mix.Task
   def info(_argv, _composing_task) do
@@ -53,7 +53,11 @@ defmodule Mix.Tasks.Selecto.Install do
     development_mode? = opts[:development_mode] == true
     source = opts[:source] || @default_source
 
-    dep_specs = dependency_specs(development_mode?, postgis?)
+    if postgis? do
+      Mix.shell().info("PostGIS is outside the 0.6.0 beta; no PostGIS dependency will be added.")
+    end
+
+    dep_specs = dependency_specs(development_mode?)
 
     igniter =
       case update_mix_deps(dep_specs, check?) do
@@ -92,7 +96,7 @@ defmodule Mix.Tasks.Selecto.Install do
     end
   end
 
-  defp dependency_specs(development_mode?, postgis?) do
+  defp dependency_specs(development_mode?) do
     base_specs =
       if development_mode? do
         [
@@ -131,47 +135,22 @@ defmodule Mix.Tasks.Selecto.Install do
           %{
             app: :selecto,
             repo: nil,
-            dep:
-              "{:selecto, github: \"seeken/selecto\", ref: \"a9353833a489a74c44ae92f626fd2d3f11b1576f\", override: true}"
+            dep: "{:selecto, \"~> 0.6.0\"}"
           },
           %{
             app: :selecto_db_postgresql,
             repo: nil,
-            dep:
-              "{:selecto_db_postgresql, github: \"seeken/selecto_db_postgresql\", ref: \"8314173c2e7e1ee6a85afd826748adbde20ea9c7\", override: true}"
+            dep: "{:selecto_db_postgresql, \"~> 0.6.0\"}"
           },
           %{
             app: :selecto_views,
             repo: nil,
-            dep:
-              "{:selecto_views, github: \"seeken/selecto_views\", ref: \"03008eb20c393417282840ab5444c2b71e65c0b6\", override: true}"
+            dep: "{:selecto_views, \"~> 0.6.0\"}"
           }
         ]
       end
 
-    if postgis? do
-      postgis_spec =
-        if development_mode? do
-          %{
-            app: :selecto_db_postgresql_postgis,
-            repo: "selecto_db_postgresql_postgis",
-            source: "seeken",
-            dep:
-              "{:selecto_db_postgresql_postgis, path: \"./vendor/selecto_db_postgresql_postgis\", override: true}"
-          }
-        else
-          %{
-            app: :selecto_db_postgresql_postgis,
-            repo: nil,
-            dep:
-              "{:selecto_db_postgresql_postgis, github: \"seeken/selecto_db_postgresql_postgis\", ref: \"a907a6e73905ec64e2fd973cd50cc1dff8913e98\", override: true}"
-          }
-        end
-
-      base_specs ++ [postgis_spec]
-    else
-      base_specs
-    end
+    base_specs
   end
 
   defp update_mix_deps(specs, check?) do

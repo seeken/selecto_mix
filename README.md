@@ -32,7 +32,7 @@ selected sibling checkout through `SELECTO_LIVE_SELECTO`. In a tooling-only
 checkout without that runtime, lifecycle tests are skipped while file/argument
 safety tests still run.
 
-> Alpha software. Generation flows are usable but still evolving.
+> Selecto 0.6.0 beta. Generation flows are usable but still evolving.
 
 `selecto_mix` is the tooling package for setting up Selecto in an Elixir project.
 
@@ -61,9 +61,9 @@ counterexamples when an invariant fails.
 ```elixir
 def deps do
   [
-    {:selecto_mix, ">= 0.5.0 and < 0.6.0"},
-    {:selecto, ">= 0.5.0 and < 0.6.0"},
-    {:selecto_db_postgresql, ">= 0.5.0 and < 0.6.0"},
+    {:selecto_mix, ">= 0.6.0 and < 0.7.0"},
+    {:selecto, ">= 0.6.0 and < 0.7.0"},
+    {:selecto_db_postgresql, ">= 0.6.0 and < 0.7.0"},
     {:ecto, "~> 3.10"}
   ]
 end
@@ -95,7 +95,6 @@ added to your deps:
 | `mariadb`                     | `selecto_db_mariadb`       |
 | `sqlite`                      | `selecto_db_sqlite`        |
 | `duckdb`                      | `selecto_db_duckdb`        |
-| `mssql` / `sqlserver`         | `selecto_db_mssql`         |
 
 If the adapter module isn't loaded, SelectoMix's error/warning messages name
 the exact package to add (e.g. `{:selecto_db_postgresql, ">= 0.0.0"}`) so you
@@ -384,7 +383,7 @@ values, and other behavior that matters to the application.
 
 ## Status
 
-Current `0.4.x` scope:
+Current 0.6 beta scope:
 
 - domain generation is usable but not stable
 - overlay-based customization is the supported path
@@ -396,3 +395,7 @@ Current `0.4.x` scope:
 - `selecto_livebooks`
 - `selecto_northwind`
 - hosted demo: `testselecto.fly.dev`
+
+## License
+
+Licensed under the [MIT License](LICENSE).
