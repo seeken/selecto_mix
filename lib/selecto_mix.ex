@@ -41,7 +41,8 @@ defmodule SelectoMix do
   - `mix selecto.gen.exported_views` - Deprecated: iframe exports for selecto_components
   - `mix selecto.gen.filter_sets` - Deprecated: filter sets for selecto_components
   - `mix selecto.domain.export` - Export normalized domain JSON artifacts
-  - `mix selecto.domain.check` - Check normalized domain JSON artifacts
+  - `mix selecto.domain.check` - Check authored domain JSON offline
+  - `mix selecto.domain.artifact.check` - Check normalized domain JSON artifacts
   - `mix selecto.domain.import` - Check import plans or write validated previews for normalized artifacts
   - `mix selecto.domain.inspect` - Inspect normalized domain JSON artifacts
   - `mix selecto.domain.describe` - Generate Studio/tooling inspection JSON from normalized artifacts

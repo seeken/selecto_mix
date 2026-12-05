@@ -26,3 +26,6 @@ selecto_mix-*.tar
 /tmp/
 
 .expert/
+
+/integration/domain_check_host/deps/
+/integration/domain_check_host/_build/

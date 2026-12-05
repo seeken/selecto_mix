@@ -274,7 +274,7 @@ hosts that depend on `selecto_components`, and print a deprecation warning:
 - `mix selecto.gen.live_dashboard`
 - `mix selecto.validate.parameterized_joins`
 - `mix selecto.domain.export`
-- `mix selecto.domain.check`
+- `mix selecto.domain.artifact.check`
 - `mix selecto.domain.import`
 - `mix selecto.domain.inspect`
 - `mix selecto.domain.describe`
@@ -299,7 +299,7 @@ placeholder metadata so the artifact remains JSON-safe for tools.
 Check an exported artifact without loading the original domain module:
 
 ```bash
-mix selecto.domain.check priv/selecto/product.normalized.json
+mix selecto.domain.artifact.check priv/selecto/product.normalized.json
 ```
 
 Preview the current import/readback plan:
@@ -399,3 +399,5 @@ Current 0.6 beta scope:
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+Authored JSON documents: see [offline domain check](docs/domain_check.md) for the library, CLI and MCP contract.

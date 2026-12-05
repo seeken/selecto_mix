@@ -3,7 +3,7 @@ defmodule SelectoMix.DomainDocs do
   Renders Markdown documentation from normalized Selecto domain artifacts.
 
   The docs renderer consumes the same checked artifact shape used by
-  `selecto.domain.check`, `inspect`, and `diff`, so it documents the portable
+  `selecto.domain.artifact.check`, `inspect`, and `diff`, so it documents the portable
   normalized JSON artifact rather than requiring the original domain module.
   """
 

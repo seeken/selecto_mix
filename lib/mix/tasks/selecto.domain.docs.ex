@@ -4,7 +4,7 @@ defmodule Mix.Tasks.Selecto.Domain.Docs do
   Generate Markdown docs from a normalized Selecto domain JSON artifact.
 
   The task reads an artifact produced by `mix selecto.domain.export`, verifies
-  it the same way `mix selecto.domain.check` does, and renders a compact
+  it the same way `mix selecto.domain.artifact.check` does, and renders a compact
   Markdown reference for sections, counts, source fields, schemas, registries,
   query members, capability usage, and diagnostics.
 

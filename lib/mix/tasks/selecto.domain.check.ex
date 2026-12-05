@@ -1,65 +1,33 @@
 defmodule Mix.Tasks.Selecto.Domain.Check do
-  @shortdoc "Check a normalized Selecto domain JSON artifact"
+  @shortdoc "Check authored domain JSON offline"
   @moduledoc """
-  Check a normalized Selecto domain JSON artifact.
+  Checks authored domain documents with the host's `Selecto.Domain.check/2`.
 
-  The task reads a JSON artifact produced by `mix selecto.domain.export`,
-  verifies the artifact envelope, decodes the embedded normalized domain, and
-  runs it back through `Selecto.Domain.normalize/1`.
+      mix selecto.domain.check --format json [--strict] [--adapter-config FILE] FILE...
 
-  ## Examples
-
-      mix selecto.domain.check priv/selecto/product.normalized.json
+  Exit 0 means valid (warnings allowed), 1 means errors or strict warnings,
+  and 2 means usage, unreadable input, or refused adapter configuration.
+  Nonzero statuses use Mix's `exit({:shutdown, code})`, so callers running the
+  task in-process should catch exits. Strict changes only the exit status.
+  No host application or database is started. Exported normalized envelopes
+  use `mix selecto.domain.artifact.check` instead.
   """
-
   use Mix.Task
 
-  alias SelectoMix.DomainExport
-
-  @requirements ["app.start"]
+  @requirements ["compile"]
 
   @impl Mix.Task
   def run(args) do
-    {_opts, positional} = SelectoMix.CLI.parse!(args, strict: [])
-
-    if positional == [] do
-      Mix.raise("Usage: mix selecto.domain.check priv/selecto/product.normalized.json")
-    else
-      check_artifact(List.first(positional))
+    case Code.ensure_loaded(Selecto.Domain) do
+      {:module, _} -> :ok
+      _ -> usage("This task requires a host Selecto runtime")
     end
+
+    SelectoMix.DomainCheckCLI.run(args)
   end
 
-  defp check_artifact(path) do
-    case DomainExport.check_file(path) do
-      {:ok, check} ->
-        print_check(path, check)
-
-      {:error, reason} ->
-        Mix.raise(DomainExport.format_error(reason))
-    end
+  defp usage(message) do
+    IO.puts(:stderr, message)
+    exit({:shutdown, 2})
   end
-
-  defp print_check(path, check) do
-    diagnostics = Map.fetch!(check, :diagnostics)
-    errors = diagnostics |> diagnostic_items(:errors) |> length()
-    warnings = diagnostics |> diagnostic_items(:warnings) |> length()
-
-    Mix.shell().info("Checked normalized domain JSON: #{path}")
-    Mix.shell().info("Format: selecto.normalized_domain v1")
-    Mix.shell().info("Domain module: #{Map.get(check, :domain_module) || "(unknown)"}")
-    Mix.shell().info("Schema version: #{Map.get(check, :schema_version) || "(unknown)"}")
-    Mix.shell().info("Domain version: #{Map.get(check, :domain_version) || "(unversioned)"}")
-
-    Mix.shell().info(
-      "Domain fingerprint: #{Map.get(check, :domain_fingerprint) || "(unfingerprinted)"}"
-    )
-
-    Mix.shell().info("Diagnostics: #{errors} errors, #{warnings} warnings")
-  end
-
-  defp diagnostic_items(diagnostics, key) when is_map(diagnostics) do
-    Map.get(diagnostics, key) || Map.get(diagnostics, Atom.to_string(key)) || []
-  end
-
-  defp diagnostic_items(_diagnostics, _key), do: []
 end

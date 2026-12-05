@@ -38,4 +38,7 @@ jobs:
         run: mix deps.get --locked
       - run: mix format --check-formatted
       - run: mix compile --warnings-as-errors
+      - name: Prepare the real authored-domain CLI host
+        working-directory: selecto_mix/integration/domain_check_host
+        run: mix deps.get --locked
       - run: mix test

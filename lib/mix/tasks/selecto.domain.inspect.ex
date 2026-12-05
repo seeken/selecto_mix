@@ -4,7 +4,7 @@ defmodule Mix.Tasks.Selecto.Domain.Inspect do
   Inspect a normalized Selecto domain JSON artifact.
 
   The task reads an artifact produced by `mix selecto.domain.export`, verifies
-  it the same way `mix selecto.domain.check` does, and prints a compact summary
+  it the same way `mix selecto.domain.artifact.check` does, and prints a compact summary
   of sections, counts, diagnostics, and registry names across query and
   operational domain sections.
 

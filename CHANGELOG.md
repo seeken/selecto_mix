@@ -7,6 +7,9 @@ Requires Selecto 0.6. First Hex release since 0.4.7; the unpublished 0.4.8 throu
 
 ### Breaking changes — upgrading from 0.4.x
 
+- **Breaking:** rename the normalized-artifact task to `mix selecto.domain.artifact.check`, without an alias. `mix selecto.domain.check FILE...` now checks authored JSON documents through core, with text/JSON output, strict warnings, adapter declarations and exit statuses 0/1/2.
+
+
 - Generated domains, LiveViews and API modules construct queries with
   `Selecto.configure_registered!/3`, matching core 0.6, where `configure/3` and
   `configure_registered/3` return tagged `{:ok, engine}` / `{:error, %Selecto.Error{}}`

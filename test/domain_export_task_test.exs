@@ -599,13 +599,13 @@ defmodule SelectoMix.DomainExportTaskTest do
 
   test "checks an exported normalized domain JSON artifact" do
     in_tmp_dir("selecto_mix_domain_check", fn ->
-      Mix.Task.reenable("selecto.domain.check")
+      Mix.Task.reenable("selecto.domain.artifact.check")
       assert {:ok, artifact} = SelectoMix.DomainExport.export(DemoDomain)
       File.write!("demo.normalized.json", SelectoMix.DomainExport.encode!(artifact))
 
       output =
         capture_io(fn ->
-          Mix.Tasks.Selecto.Domain.Check.run(["demo.normalized.json"])
+          Mix.Tasks.Selecto.Domain.Artifact.Check.run(["demo.normalized.json"])
         end)
 
       assert output =~ "Checked normalized domain JSON: demo.normalized.json"
@@ -936,11 +936,11 @@ defmodule SelectoMix.DomainExportTaskTest do
         SelectoMix.DomainExport.encode!(round_trip_artifact)
       )
 
-      Mix.Task.reenable("selecto.domain.check")
+      Mix.Task.reenable("selecto.domain.artifact.check")
 
       check_output =
         capture_io(fn ->
-          Mix.Tasks.Selecto.Domain.Check.run(["round_trip.normalized.json"])
+          Mix.Tasks.Selecto.Domain.Artifact.Check.run(["round_trip.normalized.json"])
         end)
 
       assert check_output =~ "Checked normalized domain JSON: round_trip.normalized.json"
@@ -1630,7 +1630,7 @@ defmodule SelectoMix.DomainExportTaskTest do
       Code.compile_string(generated)
       assert function_exported?(domain_module, :domain, 0)
 
-      Mix.Task.reenable("selecto.domain.check")
+      Mix.Task.reenable("selecto.domain.artifact.check")
       Mix.Task.reenable("selecto.domain.import")
       Mix.Task.reenable("selecto.domain.inspect")
       Mix.Task.reenable("selecto.domain.diff")
@@ -1643,7 +1643,7 @@ defmodule SelectoMix.DomainExportTaskTest do
 
       check_output =
         capture_io(fn ->
-          Mix.Tasks.Selecto.Domain.Check.run(["generated.normalized.json"])
+          Mix.Tasks.Selecto.Domain.Artifact.Check.run(["generated.normalized.json"])
         end)
 
       assert check_output =~ "Checked normalized domain JSON: generated.normalized.json"
@@ -1757,11 +1757,11 @@ defmodule SelectoMix.DomainExportTaskTest do
 
   test "raises a clear error for an unexpected artifact format" do
     in_tmp_dir("selecto_mix_domain_check_bad_format", fn ->
-      Mix.Task.reenable("selecto.domain.check")
+      Mix.Task.reenable("selecto.domain.artifact.check")
       File.write!("bad.json", Jason.encode!(%{"format" => "other", "format_version" => 1}))
 
       assert_raise Mix.Error, ~r/Unexpected normalized domain artifact format "other"/, fn ->
-        Mix.Tasks.Selecto.Domain.Check.run(["bad.json"])
+        Mix.Tasks.Selecto.Domain.Artifact.Check.run(["bad.json"])
       end
     end)
   end

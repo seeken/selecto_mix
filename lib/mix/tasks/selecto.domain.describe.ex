@@ -4,7 +4,7 @@ defmodule Mix.Tasks.Selecto.Domain.Describe do
   Generate Studio inspection JSON from a normalized Selecto domain artifact.
 
   The task reads an artifact produced by `mix selecto.domain.export`, verifies
-  it the same way `mix selecto.domain.check` does, and delegates to
+  it the same way `mix selecto.domain.artifact.check` does, and delegates to
   `Selecto.Domain.describe/1` to produce a compact, deterministic inspection
   artifact for Studio and other tools.
 
