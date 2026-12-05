@@ -3,14 +3,33 @@ defmodule SelectoMix.DomainCheckCLITest do
   @host Path.expand("../integration/domain_check_host", __DIR__)
 
   setup_all do
+    host = Path.join(System.tmp_dir!(), "selecto-cli-host-#{System.unique_integer([:positive])}")
+    File.mkdir_p!(host)
+    for file <- ~w(mix.exs mix.lock), do: File.cp!(Path.join(@host, file), Path.join(host, file))
+    # Copy prepared locked dependency sources too; all build output and the
+    # synthetic source stay inside this disposable host, including aborted runs.
+    File.cp_r!(Path.join(@host, "deps"), Path.join(host, "deps"))
+    project = Path.join(host, "mix.exs")
+
+    source =
+      File.read!(project)
+      |> String.replace("\"../../../selecto\"", inspect(Path.expand("../../../selecto", @host)))
+      |> String.replace("path: \"../..\"", "path: " <> inspect(Path.expand("../..", @host)))
+
+    File.write!(project, source)
+    on_exit(fn -> File.rm_rf!(host) end)
+    Process.put(:domain_check_host, host)
+
     {output, status} =
-      System.cmd("mix", ["compile"], cd: @host, env: child_env(), stderr_to_stdout: true)
+      System.cmd("mix", ["compile"], cd: host, env: child_env(), stderr_to_stdout: true)
 
     assert status == 0, output
-    :ok
+    %{host: host}
   end
 
-  setup do
+  setup %{host: host} do
+    Process.put(:domain_check_host, host)
+
     dir =
       Path.join(System.tmp_dir!(), "selecto-authored-cli-#{System.unique_integer([:positive])}")
 
@@ -68,7 +87,7 @@ defmodule SelectoMix.DomainCheckCLITest do
   test "recompilation and concurrent build-lock output leave JSON stdout clean", %{dir: dir} do
     file = Path.join(dir, "invalid.json")
     File.write!(file, "{")
-    source = Path.join(@host, "lib/synthetic_recompile.ex")
+    source = Path.join(Process.get(:domain_check_host), "lib/synthetic_recompile.ex")
     File.mkdir_p!(Path.dirname(source))
     File.write!(source, "defmodule SyntheticDomainCheckRecompile do\n  def value, do: :ok\nend\n")
     on_exit(fn -> File.rm(source) end)
@@ -76,7 +95,14 @@ defmodule SelectoMix.DomainCheckCLITest do
     # or precompile is allowed to keep these process outputs parseable.
     outputs =
       1..3
-      |> Enum.map(fn _ -> Task.async(fn -> cli([file]) end) end)
+      |> Enum.map(fn _ ->
+        host = Process.get(:domain_check_host)
+
+        Task.async(fn ->
+          Process.put(:domain_check_host, host)
+          cli([file])
+        end)
+      end)
       |> Enum.map(&Task.await(&1, 60_000))
 
     for {output, status} <- outputs do
@@ -85,10 +111,42 @@ defmodule SelectoMix.DomainCheckCLITest do
     end
   end
 
+  test "multiple files include a formerly crashing declaration and keep the full ordered result array",
+       %{dir: dir} do
+    doc = %{
+      "schema_version" => 2,
+      "name" => "Items",
+      "source" => %{
+        "source_table" => "items",
+        "primary_key" => "id",
+        "columns" => %{"id" => %{"type" => "integer"}}
+      },
+      "schemas" => %{},
+      "writes" => %{
+        "operations" => %{"update" => %{"enabled" => true}},
+        "fields" => %{"id" => %{"updatable" => true}}
+      },
+      "editors" => %{"e" => %{"fields" => ["id", "id"]}}
+    }
+
+    paths =
+      for {name, input} <- [{"first", "{"}, {"crashing", Jason.encode!(doc)}, {"last", "{}"}] do
+        file = Path.join(dir, name <> ".json")
+        File.write!(file, input)
+        file
+      end
+
+    {output, 1} = cli(paths)
+    assert [first, middle, last] = Jason.decode!(output)
+    assert first["valid"] == false
+    assert last["valid"] == false
+    assert [%{"code" => "invalid_domain", "pointer" => "/editors/e/fields/1"}] = middle["errors"]
+  end
+
   defp cli(args),
     do:
       System.cmd("mix", ["selecto.domain.check", "--format", "json" | args],
-        cd: @host,
+        cd: Process.get(:domain_check_host),
         env: child_env()
       )
 

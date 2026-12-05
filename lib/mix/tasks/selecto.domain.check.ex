@@ -21,7 +21,8 @@ defmodule Mix.Tasks.Selecto.Domain.Check do
   @impl Mix.Task
   def run(args) do
     # Compilation and lock notices must not precede the JSON value on stdout.
-    # Redirect the compiler process and its children, retaining compiler errors.
+    # Compiler workers inherit the group leader when spawned, so this also
+    # redirects their output and retains compiler errors.
     leader = Process.group_leader()
 
     try do
