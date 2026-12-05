@@ -1,5 +1,6 @@
 defmodule SelectoMix.DomainCheckCLI do
   @moduledoc false
+  @compile {:no_warn_undefined, Selecto.Domain}
   @max_bytes 16_777_216
   @switches [format: :string, strict: :boolean, adapter_config: :string]
 
@@ -13,7 +14,7 @@ defmodule SelectoMix.DomainCheckCLI do
       Enum.map_reduce(files, 0, fn file, status ->
         case read(file) do
           {:ok, text} ->
-            result = apply(Selecto.Domain, :check, [text, adapter])
+            result = Selecto.Domain.check(text, adapter)
             refused = not result["valid"] or (opts[:strict] == true and result["warnings"] != [])
             {result, max(status, if(refused, do: 1, else: 0))}
 
@@ -40,11 +41,10 @@ defmodule SelectoMix.DomainCheckCLI do
             usage("Unreadable adapter configuration: " <> safe_text(file))
 
           {:ok, text} ->
-            errors = apply(Selecto.Domain.Check, :adapter_errors, [text])
+            errors = Selecto.Domain.check_adapter_config(text)
 
             if errors != [] do
               errors
-              |> then(&apply(Selecto.Domain.Check, :findings, [&1, "error"]))
               |> Enum.each(fn error ->
                 IO.puts(:stderr, error["code"] <> ": " <> error["message"])
               end)

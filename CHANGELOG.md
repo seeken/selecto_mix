@@ -3,6 +3,10 @@
 V 0.6.0 - 2026-12-14
 ----------
 
+- Authored-check compilation and build-lock output go to stderr, including
+  concurrent host rebuilds. The task calls the documented core check and static
+  adapter APIs directly and exits 2 when the host core lacks them.
+
 Requires Selecto 0.6. First Hex release since 0.4.7; the unpublished 0.4.8 through 0.5.0 work ships as part of it.
 
 ### Breaking changes — upgrading from 0.4.x

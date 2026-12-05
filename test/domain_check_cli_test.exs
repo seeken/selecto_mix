@@ -65,6 +65,26 @@ defmodule SelectoMix.DomainCheckCLITest do
     assert SelectoMix.DomainCheckCLI.safe_text("a\n\u202Eb\u2028") == "a\\u{A}\\u{202E}b\\u{2028}"
   end
 
+  test "recompilation and concurrent build-lock output leave JSON stdout clean", %{dir: dir} do
+    file = Path.join(dir, "invalid.json")
+    File.write!(file, "{")
+    source = Path.join(@host, "lib/synthetic_recompile.ex")
+    File.mkdir_p!(Path.dirname(source))
+    File.write!(source, "defmodule SyntheticDomainCheckRecompile do\n  def value, do: :ok\nend\n")
+    on_exit(fn -> File.rm(source) end)
+    # A real host change forces compilation inside the task. No observer lock
+    # or precompile is allowed to keep these process outputs parseable.
+    outputs =
+      1..3
+      |> Enum.map(fn _ -> Task.async(fn -> cli([file]) end) end)
+      |> Enum.map(&Task.await(&1, 60_000))
+
+    for {output, status} <- outputs do
+      assert status == 1
+      assert %{"valid" => false} = Jason.decode!(output)
+    end
+  end
+
   defp cli(args),
     do:
       System.cmd("mix", ["selecto.domain.check", "--format", "json" | args],
