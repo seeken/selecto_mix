@@ -18,7 +18,6 @@ defmodule SelectoMix.DomainCheckCLITest do
 
     File.write!(project, source)
     on_exit(fn -> File.rm_rf!(host) end)
-    Process.put(:domain_check_host, host)
 
     {output, status} =
       System.cmd("mix", ["compile"], cd: host, env: child_env(), stderr_to_stdout: true)
@@ -27,9 +26,7 @@ defmodule SelectoMix.DomainCheckCLITest do
     %{host: host}
   end
 
-  setup %{host: host} do
-    Process.put(:domain_check_host, host)
-
+  setup do
     dir =
       Path.join(System.tmp_dir!(), "selecto-authored-cli-#{System.unique_integer([:positive])}")
 
@@ -38,7 +35,10 @@ defmodule SelectoMix.DomainCheckCLITest do
     %{dir: dir}
   end
 
-  test "real host CLI retains library shape, strict status and ordered input results", %{dir: dir} do
+  test "real host CLI retains library shape, strict status and ordered input results", %{
+    dir: dir,
+    host: host
+  } do
     domain = %{
       "schema_version" => 2,
       "name" => "Items",
@@ -52,31 +52,34 @@ defmodule SelectoMix.DomainCheckCLITest do
 
     file = Path.join(dir, "items.json")
     File.write!(file, Jason.encode!(domain))
-    {output, 0} = cli([file])
+    {output, 0} = cli(host, [file])
     result = Jason.decode!(output)
     assert result["valid"]
     assert [%{"code" => "missing_field_description"}] = result["warnings"]
-    {strict, 1} = cli(["--strict", file])
+    {strict, 1} = cli(host, ["--strict", file])
     assert Jason.decode!(strict) == result
     invalid = Path.join(dir, "invalid.json")
     File.write!(invalid, "{")
-    {output, 1} = cli([invalid, file])
+    {output, 1} = cli(host, [invalid, file])
     assert [%{"valid" => false}, ^result] = Jason.decode!(output)
   end
 
-  test "unreadable precedence, malformed adapter and usage use process status 2", %{dir: dir} do
+  test "unreadable precedence, malformed adapter and usage use process status 2", %{
+    dir: dir,
+    host: host
+  } do
     invalid = Path.join(dir, "invalid.json")
     missing = Path.join(dir, "missing.json")
     File.write!(invalid, "{")
-    {output, 2} = cli([invalid, missing])
+    {output, 2} = cli(host, [invalid, missing])
 
     assert [%{"valid" => false}, %{"file" => ^missing, "unreadable" => true}] =
              Jason.decode!(output)
 
-    {"", 2} = cli(["--adapter-config", invalid, missing])
-    {"", 2} = cli(["--format", "wrong", invalid])
+    {"", 2} = cli(host, ["--adapter-config", invalid, missing])
+    {"", 2} = cli(host, ["--format", "wrong", invalid])
     File.write!(invalid, <<255>>)
-    {output, 2} = cli([invalid])
+    {output, 2} = cli(host, [invalid])
     assert %{"file" => ^invalid, "unreadable" => true} = Jason.decode!(output)
   end
 
@@ -84,10 +87,13 @@ defmodule SelectoMix.DomainCheckCLITest do
     assert SelectoMix.DomainCheckCLI.safe_text("a\n\u202Eb\u2028") == "a\\u{A}\\u{202E}b\\u{2028}"
   end
 
-  test "recompilation and concurrent build-lock output leave JSON stdout clean", %{dir: dir} do
+  test "recompilation and concurrent build-lock output leave JSON stdout clean", %{
+    dir: dir,
+    host: host
+  } do
     file = Path.join(dir, "invalid.json")
     File.write!(file, "{")
-    source = Path.join(Process.get(:domain_check_host), "lib/synthetic_recompile.ex")
+    source = Path.join(host, "lib/synthetic_recompile.ex")
     File.mkdir_p!(Path.dirname(source))
     File.write!(source, "defmodule SyntheticDomainCheckRecompile do\n  def value, do: :ok\nend\n")
     on_exit(fn -> File.rm(source) end)
@@ -96,11 +102,8 @@ defmodule SelectoMix.DomainCheckCLITest do
     outputs =
       1..3
       |> Enum.map(fn _ ->
-        host = Process.get(:domain_check_host)
-
         Task.async(fn ->
-          Process.put(:domain_check_host, host)
-          cli([file])
+          cli(host, [file])
         end)
       end)
       |> Enum.map(&Task.await(&1, 60_000))
@@ -112,7 +115,7 @@ defmodule SelectoMix.DomainCheckCLITest do
   end
 
   test "multiple files include a formerly crashing declaration and keep the full ordered result array",
-       %{dir: dir} do
+       %{dir: dir, host: host} do
     doc = %{
       "schema_version" => 2,
       "name" => "Items",
@@ -136,17 +139,45 @@ defmodule SelectoMix.DomainCheckCLITest do
         file
       end
 
-    {output, 1} = cli(paths)
+    {output, 1} = cli(host, paths)
     assert [first, middle, last] = Jason.decode!(output)
     assert first["valid"] == false
     assert last["valid"] == false
     assert [%{"code" => "invalid_domain", "pointer" => "/editors/e/fields/1"}] = middle["errors"]
   end
 
-  defp cli(args),
+  test "all container crash documents survive one ordered multi-file CLI run", %{host: host} do
+    files = Path.wildcard(Path.join(__DIR__, "fixtures/domain_check/crash2/*.json"))
+    assert length(files) == 13
+    {output, 1} = cli(host, files)
+    results = Jason.decode!(output)
+    assert length(results) == length(files)
+
+    for {file, result} <- Enum.zip(files, results) do
+      expected =
+        case Path.basename(file) do
+          "association_aggregate_ex_17.json" -> "/source/columns/total/computed"
+          "domain_contract_actions_ex_200.json" -> "/actions/approve"
+          "domain_contract_computed_values_ex_378.json" -> "/source/columns/backup_id"
+          "domain_contract_imports_ex_382.json" -> "/imports"
+          "domain_contract_writes_ex_1591.json" -> "/writes/relationships/links/domain"
+          "domain_join_conditions_ex_325.json" -> "/source/associations/price"
+          "domain_shorthand_computed_ex_150.json" -> "/source/columns/refund_days/computed"
+          "write_shared_contract_ex_43.json" -> "/writes/row_revision"
+          "write_shared_contract_ex_51.json" -> "/writes/host_bound_fields/modified_by"
+          "write_shared_contract_ex_79.json" -> "/writes/unique_keys/cert_owner_name"
+          _ -> "/query_library/segment_picker_groups/state"
+        end
+
+      assert Enum.any?(result["errors"], &(&1["pointer"] == expected)), file
+      refute result["valid"], file
+    end
+  end
+
+  defp cli(host, args),
     do:
       System.cmd("mix", ["selecto.domain.check", "--format", "json" | args],
-        cd: Process.get(:domain_check_host),
+        cd: host,
         env: child_env()
       )
 
