@@ -52,7 +52,7 @@ defmodule Mix.Tasks.Selecto.Domain.Diagram do
   defp write_diagram(diagram, opts) do
     case Keyword.get(opts, :output) do
       nil ->
-        IO.write(diagram)
+        SelectoMix.Stdout.write(diagram)
 
       output_path ->
         output_path

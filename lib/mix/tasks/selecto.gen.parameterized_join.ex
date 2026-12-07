@@ -108,7 +108,7 @@ defmodule Mix.Tasks.Selecto.Gen.ParameterizedJoin do
           nil ->
             Mix.shell().info("Generated existing-join parameterization fragment:")
             Mix.shell().info("")
-            Mix.shell().info(config_text)
+            SelectoMix.Stdout.write(config_text <> "\n")
 
           output_file ->
             File.write!(output_file, config_text)

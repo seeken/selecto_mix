@@ -64,6 +64,32 @@ defmodule SelectoMix.DomainCheckCLITest do
     assert [%{"valid" => false}, ^result] = Jason.decode!(output)
   end
 
+  test "JSON output is UTF-8 whatever the locale", %{dir: dir, host: host} do
+    domain = %{
+      "schema_version" => 2,
+      "name" => "Café 東京",
+      "source" => %{
+        "source_table" => "items",
+        "primary_key" => "id",
+        "columns" => %{"id" => %{"type" => "integer"}}
+      },
+      "schemas" => %{}
+    }
+
+    file = Path.join(dir, "items.json")
+    File.write!(file, Jason.encode!(domain))
+
+    for locale <- ["C", "en_US.UTF-8"] do
+      {output, 0} =
+        System.cmd("mix", ["selecto.domain.check", "--format", "json", file],
+          cd: host,
+          env: [{"LC_ALL", locale} | child_env()]
+        )
+
+      assert Jason.decode!(output)["domain"] == "Café 東京"
+    end
+  end
+
   test "unreadable precedence, malformed adapter and usage use process status 2", %{
     dir: dir,
     host: host

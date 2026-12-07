@@ -52,7 +52,7 @@ defmodule Mix.Tasks.Selecto.Domain.Docs do
   defp write_docs(markdown, opts) do
     case Keyword.get(opts, :output) do
       nil ->
-        IO.write(markdown)
+        SelectoMix.Stdout.write(markdown)
 
       output_path ->
         output_path

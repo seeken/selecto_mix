@@ -3,6 +3,10 @@
 V 0.6.0 - 2026-12-14
 ----------
 
+- `selecto.domain.check --format json`, `export`, `describe`, `import`, `docs`,
+  `diagram` and `selecto.gen.parameterized_join` print UTF-8 whatever the
+  shell's locale. Under `LANG=C` or no locale, non-ASCII names made the JSON
+  unparseable.
 - Authored-check compilation and build-lock output go to stderr, including
   concurrent host rebuilds. The task calls the documented core check and static
   adapter APIs directly and exits 2 when the host core lacks them.

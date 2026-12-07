@@ -54,7 +54,7 @@ defmodule Mix.Tasks.Selecto.Domain.Describe do
 
     case Keyword.get(opts, :output) do
       nil ->
-        IO.write(json <> "\n")
+        SelectoMix.Stdout.write(json <> "\n")
 
       output_path ->
         output_path

@@ -25,7 +25,11 @@ defmodule SelectoMix.DomainCheckCLI do
       end)
 
     result = if length(results) == 1, do: hd(results), else: results
-    if format == "json", do: IO.puts(Jason.encode!(result)), else: print_text(files, results)
+
+    if format == "json",
+      do: SelectoMix.Stdout.write(Jason.encode!(result) <> "\n"),
+      else: print_text(files, results)
+
     if status != 0, do: exit({:shutdown, status})
     :ok
   end

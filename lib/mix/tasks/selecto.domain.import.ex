@@ -89,7 +89,7 @@ defmodule Mix.Tasks.Selecto.Domain.Import do
         print_text_plan(plan, opts)
 
       "json" ->
-        IO.write(DomainImport.encode!(plan) <> "\n")
+        SelectoMix.Stdout.write(DomainImport.encode!(plan) <> "\n")
 
       format ->
         Mix.raise("Unsupported import plan format #{inspect(format)}; expected text or json")
@@ -102,7 +102,7 @@ defmodule Mix.Tasks.Selecto.Domain.Import do
         print_text_write(plan)
 
       "json" ->
-        IO.write(DomainImport.encode!(plan) <> "\n")
+        SelectoMix.Stdout.write(DomainImport.encode!(plan) <> "\n")
 
       format ->
         Mix.raise("Unsupported import write format #{inspect(format)}; expected text or json")
@@ -191,7 +191,7 @@ defmodule Mix.Tasks.Selecto.Domain.Import do
   defp print_source_preview(source_preview) do
     Mix.shell().info("")
     Mix.shell().info("Elixir source preview:")
-    IO.write(Map.fetch!(source_preview, "content"))
+    SelectoMix.Stdout.write(Map.fetch!(source_preview, "content"))
   end
 
   defp print_source_validation(validation) do
